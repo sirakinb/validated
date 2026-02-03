@@ -1,0 +1,23 @@
+Build Validated web app - AI Expert Validation Platform
+
+Concept: A web app where people using AI for various tasks (writing contracts, testing security, etc.) can get expert validation. Users can either chat with an expert or book a call to get sign-off on their AI-generated work, or get feedback on how to improve it.
+
+Core Features:
+1. Chat interface for quick validation questions
+2. Call booking system for deeper reviews
+3. Expert verification/sign-off workflow
+4. Feedback and improvement suggestions
+
+Tech Stack:
+- Next.js (App Router)
+- TypeScript
+- Tailwind CSS
+- Database (Postgres or SQLite)
+- Authentication (Clerk or NextAuth)
+
+Deliverables:
+1. Full working web app
+2. Professional, clean styling
+3. Ready to run locally with npm run dev
+
+Please build the complete app structure, implement all core features, set up the database schema, add authentication, and ensure everything works end-to-end.

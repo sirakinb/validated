@@ -1,0 +1,173 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum UserRole {
+  USER
+  EXPERT
+}
+
+enum MessageSender {
+  USER
+  EXPERT
+  SYSTEM
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum RequestStatus {
+  SUBMITTED
+  IN_REVIEW
+  NEEDS_CHANGES
+  APPROVED
+}
+
+model User {
+  id             String        @id @default(cuid())
+  name           String?
+  email          String?       @unique
+  emailVerified  DateTime?
+  image          String?
+  hashedPassword String?
+  role           UserRole      @default(USER)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  expertProfile  ExpertProfile?
+  conversations  Conversation[]
+  bookings       Booking[]
+  validationRequests ValidationRequest[] @relation("UserValidationRequests")
+  expertReviews  ValidationRequest[] @relation("ExpertValidationRequests")
+  feedbacks      Feedback[]
+  signOffs       SignOff[]     @relation("ExpertSignOffs")
+  expertBookings Booking[]     @relation("ExpertBookings")
+  accounts       Account[]
+  sessions       Session[]
+}
+
+model ExpertProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  bio         String
+  specialties String
+  hourlyRate  Int
+  verified    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model Conversation {
+  id        String    @id @default(cuid())
+  subject   String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  messages  Message[]
+}
+
+model Message {
+  id             String         @id @default(cuid())
+  content        String
+  sender         MessageSender
+  createdAt      DateTime       @default(now())
+  conversationId String
+  conversation   Conversation   @relation(fields: [conversationId], references: [id])
+}
+
+model Booking {
+  id           String        @id @default(cuid())
+  topic        String
+  description  String
+  scheduledFor DateTime
+  durationMins Int
+  status       BookingStatus @default(PENDING)
+  userId       String
+  expertId     String?
+  createdAt    DateTime      @default(now())
+  user         User          @relation(fields: [userId], references: [id])
+  expert       User?         @relation("ExpertBookings", fields: [expertId], references: [id])
+}
+
+model ValidationRequest {
+  id        String        @id @default(cuid())
+  title     String
+  context   String
+  aiOutput  String
+  status    RequestStatus @default(SUBMITTED)
+  userId    String
+  expertId  String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  user      User          @relation("UserValidationRequests", fields: [userId], references: [id])
+  expert    User?         @relation("ExpertValidationRequests", fields: [expertId], references: [id])
+  feedbacks Feedback[]
+  signOff   SignOff?
+}
+
+model Feedback {
+  id              String   @id @default(cuid())
+  content         String
+  improvementTips String
+  rating          Int?
+  requestId       String
+  authorId        String
+  createdAt       DateTime @default(now())
+  request         ValidationRequest @relation(fields: [requestId], references: [id])
+  author          User     @relation(fields: [authorId], references: [id])
+}
+
+model SignOff {
+  id         String   @id @default(cuid())
+  requestId  String   @unique
+  expertId   String
+  summary    String
+  approvedAt DateTime @default(now())
+  request    ValidationRequest @relation(fields: [requestId], references: [id])
+  expert     User     @relation("ExpertSignOffs", fields: [expertId], references: [id])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
